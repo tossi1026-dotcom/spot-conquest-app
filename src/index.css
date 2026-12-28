@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+      "Yu Gothic UI", "Meiryo", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Custom Leaflet marker styling (visited: solid list color + count badge, unvisited: white fill + colored border) */
+.spot-pin-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spot-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition: transform 0.12s ease;
+}
+
+.spot-pin--visited {
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.38);
+}
+
+.spot-pin--unvisited {
+  width: 30px;
+  height: 30px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid currentColor;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+
+.spot-pin-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background-color: #f97316;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+}
+
+.spot-pin-badge--gps {
+  background-color: #dc2626;
+}
+
+.spot-pin--achieved {
+  box-shadow:
+    0 0 0 2.5px #dc2626,
+    0 3px 10px rgba(220, 38, 38, 0.45);
+}
+
+@keyframes hanko-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.5) rotate(-26deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-9deg);
+  }
+  75% {
+    transform: scale(1.04) rotate(-13deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@keyframes hanko-ring-burst {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+.animate-hanko-slam {
+  animation: hanko-slam 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-hanko-ring {
+  animation: hanko-ring-burst 0.75s ease-out 0.2s forwards;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
