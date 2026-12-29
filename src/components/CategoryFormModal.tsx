@@ -162,7 +162,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
     }
   };
 
-  const iconInnerHtml = renderMarkerIconInnerHtml(markerIcon, 17);
+  const iconInnerHtml = renderMarkerIconInnerHtml(markerIcon, 21);
 
   return (
     <Modal
@@ -297,7 +297,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
               <label className="mb-1.5 block text-[11px] font-semibold text-slate-600">
                 マーク（プリセット）
               </label>
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-3 gap-2">
                 {MARKER_ICON_PRESETS.map((preset) => {
                   const selected = markerIcon === preset.id;
                   return (
@@ -308,20 +308,20 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                         setMarkerIcon(preset.id);
                         setCustomEmoji('');
                       }}
-                      className={`flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-[10px] transition ${
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-[11px] transition ${
                         selected
                           ? 'border-teal-600 bg-teal-50 font-bold text-teal-900 ring-1 ring-teal-600'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       <span
-                        className="flex h-5 w-5 items-center justify-center"
+                        className="flex h-7 w-7 items-center justify-center"
                         style={{ color: selected ? markerColor : undefined }}
                         dangerouslySetInnerHTML={{
-                          __html: renderMarkerIconInnerHtml(preset.id, 18),
+                          __html: renderMarkerIconInnerHtml(preset.id, 26),
                         }}
                       />
-                      <span className="max-w-full truncate leading-tight">{preset.label}</span>
+                      <span className="text-center leading-tight">{preset.label}</span>
                     </button>
                   );
                 })}

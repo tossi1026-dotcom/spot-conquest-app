@@ -45,7 +45,7 @@ function createSpotIcon(
   hasGpsAchieved: boolean,
   style: ResolvedMarkerStyle,
 ): L.DivIcon {
-  const iconHtml = renderMarkerIconInnerHtml(style.icon, isVisited ? 18 : 16);
+  const iconHtml = renderMarkerIconInnerHtml(style.icon, isVisited ? 21 : 19);
   if (isVisited) {
     const countLabel = visitCount > 99 ? '99+' : String(visitCount);
     const achievedClass = hasGpsAchieved ? ' spot-pin--achieved' : '';
@@ -53,17 +53,17 @@ function createSpotIcon(
     return L.divIcon({
       className: '',
       html: `<div class="spot-pin-wrap"><div class="spot-pin spot-pin--visited${achievedClass}" style="background-color:${style.color};">${iconHtml}</div><span class="${badgeClass}">${countLabel}</span></div>`,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
-      popupAnchor: [0, -19],
+      iconSize: [38, 38],
+      iconAnchor: [19, 19],
+      popupAnchor: [0, -21],
     });
   }
   return L.divIcon({
     className: '',
     html: `<div class="spot-pin-wrap"><div class="spot-pin spot-pin--unvisited" style="color:${style.color};">${iconHtml}</div></div>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
-    popupAnchor: [0, -17],
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    popupAnchor: [0, -19],
   });
 }
 
