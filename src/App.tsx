@@ -6,6 +6,7 @@ import { AdminPage } from './pages/AdminPage';
 import { BackupPage } from './pages/BackupPage';
 import { CsvHistoryPage } from './pages/CsvHistoryPage';
 import { CsvImportPage } from './pages/CsvImportPage';
+import { HomePage } from './pages/HomePage';
 import { ListDetailPage } from './pages/ListDetailPage';
 import { ListsPage } from './pages/ListsPage';
 import { MapPage } from './pages/MapPage';
@@ -16,6 +17,7 @@ import { TrashPage } from './pages/TrashPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 type RouteView =
+  | { name: 'home' }
   | { name: 'lists' }
   | { name: 'listDetail'; categoryId: string }
   | { name: 'map'; categoryId?: string | 'all'; focusSpotId?: string | null }
@@ -30,6 +32,8 @@ type RouteView =
 
 function getActiveTab(view: RouteView): MainTab {
   switch (view.name) {
+    case 'home':
+      return 'home';
     case 'lists':
     case 'listDetail':
       return 'lists';
@@ -50,7 +54,7 @@ function getActiveTab(view: RouteView): MainTab {
 
 const AppShell: React.FC = () => {
   const { repository, loading, dbError, trashCount, reload, toasts, dismissToast } = useApp();
-  const [stack, setStack] = useState<RouteView[]>([{ name: 'lists' }]);
+  const [stack, setStack] = useState<RouteView[]>([{ name: 'home' }]);
 
   const current = stack[stack.length - 1];
   const activeTab = getActiveTab(current);
@@ -61,12 +65,13 @@ const AppShell: React.FC = () => {
   }, []);
 
   const pop = useCallback(() => {
-    setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : [{ name: 'lists' }]));
+    setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : [{ name: 'home' }]));
     window.scrollTo({ top: 0 });
   }, []);
 
   const switchTab = useCallback((tab: MainTab) => {
-    if (tab === 'lists') setStack([{ name: 'lists' }]);
+    if (tab === 'home') setStack([{ name: 'home' }]);
+    else if (tab === 'lists') setStack([{ name: 'lists' }]);
     else if (tab === 'map') setStack([{ name: 'map', categoryId: 'all' }]);
     else if (tab === 'spots') setStack([{ name: 'spots' }]);
     else setStack([{ name: 'admin' }]);
@@ -96,6 +101,14 @@ const AppShell: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
+      {current.name === 'home' && (
+        <HomePage
+          onOpenSpot={(spotId) => push({ name: 'spotDetail', spotId })}
+          onGoLists={() => switchTab('lists')}
+          onGoTitles={() => push({ name: 'titles' })}
+        />
+      )}
 
       {current.name === 'lists' && (
         <ListsPage

@@ -52,6 +52,43 @@ export function evaluateGpsCheckIn(
   };
 }
 
+export interface NearbySpotItem {
+  spot: Spot;
+  distanceMeters: number;
+  withinRadius: boolean;
+}
+
+export interface NearbySpotsResult {
+  checkInReady: NearbySpotItem[];
+  nearestOutside: NearbySpotItem[];
+}
+
+export function findNearbySpots(
+  spots: Spot[],
+  userLatitude: number,
+  userLongitude: number,
+  radiusMeters: number = GPS_CHECKIN_RADIUS_METERS,
+  maxOutsideCount = 3,
+): NearbySpotsResult {
+  const withDist: NearbySpotItem[] = spots
+    .map((spot) => {
+      const distanceMeters = Math.round(
+        haversineDistanceMeters(spot.latitude, spot.longitude, userLatitude, userLongitude),
+      );
+      return {
+        spot,
+        distanceMeters,
+        withinRadius: distanceMeters <= radiusMeters,
+      };
+    })
+    .sort((a, b) => a.distanceMeters - b.distanceMeters);
+
+  const checkInReady = withDist.filter((item) => item.withinRadius);
+  const nearestOutside = withDist.filter((item) => !item.withinRadius).slice(0, maxOutsideCount);
+
+  return { checkInReady, nearestOutside };
+}
+
 export interface BrowserPositionResult {
   latitude: number;
   longitude: number;

@@ -87,12 +87,12 @@ export const AchievementStamp: React.FC<AchievementStampProps> = ({
       {/* 下段：日付 */}
       <text
         x="60"
-        y="96"
+        y="94"
         textAnchor="middle"
         fill="#dc2626"
-        fontSize="10.5"
+        fontSize="9.8"
         fontWeight="700"
-        letterSpacing="0.8"
+        letterSpacing="0.5"
         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
       >
         {dateLabel}

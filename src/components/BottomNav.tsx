@@ -1,7 +1,7 @@
 import React from 'react';
-import { ListChecks, Map as MapIcon, MapPin, Settings } from 'lucide-react';
+import { Home, ListChecks, Map as MapIcon, MapPin, Settings } from 'lucide-react';
 
-export type MainTab = 'lists' | 'map' | 'spots' | 'admin';
+export type MainTab = 'home' | 'lists' | 'map' | 'spots' | 'admin';
 
 interface BottomNavProps {
   activeTab: MainTab;
@@ -10,6 +10,7 @@ interface BottomNavProps {
 }
 
 const ITEMS: { id: MainTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'home', label: 'ホーム', icon: Home },
   { id: 'lists', label: 'リスト', icon: ListChecks },
   { id: 'map', label: '地図', icon: MapIcon },
   { id: 'spots', label: 'スポット', icon: MapPin },
@@ -22,7 +23,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, tr
       aria-label="メインナビゲーション"
       className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur safe-bottom"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4">
+      <div className="mx-auto grid max-w-lg grid-cols-5">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -31,7 +32,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, tr
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-xs font-medium transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
                 active ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -45,7 +46,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, tr
               </div>
               <span>{item.label}</span>
               {active && (
-                <span className="absolute top-0 h-0.5 w-10 rounded-full bg-teal-600" />
+                <span className="absolute top-0 h-0.5 w-9 rounded-full bg-teal-600" />
               )}
             </button>
           );

@@ -19,7 +19,7 @@ import {
   normalizeSpotName,
 } from '../csv';
 import { validateBackupPayload } from '../backup';
-import { evaluateGpsCheckIn } from '../gps';
+import { evaluateGpsCheckIn, findNearbySpots } from '../gps';
 import { groupActiveVisitsBySpot, isFutureDate, isValidDateString, summarizeSpotVisits } from '../visits';
 import type { AppDataSnapshot, BackupPayload, Spot, Visit } from '../../types/models';
 
@@ -501,5 +501,34 @@ describe('現地GPSチェックイン判定（500m以内）と現地達成集計
     const stats = calculateStatsForSpots([s1, s2], visitsMap);
     expect(stats.visitedCount).toBe(2);
     expect(stats.gpsAchievedCount).toBe(1);
+  });
+
+  it('現在地から500m以内のチェックイン可能スポットと近隣スポットを距離順に抽出する', () => {
+    const sonoda = makeSpot({
+      id: 'sonoda',
+      name: '園田競馬場',
+      latitude: 34.7655,
+      longitude: 135.4449,
+      prefecture: '兵庫県',
+    });
+    const hanshin = makeSpot({
+      id: 'hanshin',
+      name: '阪神競馬場',
+      latitude: 34.7782,
+      longitude: 135.3619,
+      prefecture: '兵庫県',
+    });
+    const kyoto = makeSpot({
+      id: 'kyoto',
+      name: '京都競馬場',
+      latitude: 34.9079,
+      longitude: 135.7267,
+      prefecture: '京都府',
+    });
+
+    // 園田競馬場のすぐ近く（約15m）
+    const nearby = findNearbySpots([kyoto, hanshin, sonoda], 34.7656, 135.445);
+    expect(nearby.checkInReady.map((x) => x.spot.id)).toEqual(['sonoda']);
+    expect(nearby.nearestOutside.map((x) => x.spot.id)).toEqual(['hanshin', 'kyoto']);
   });
 });
