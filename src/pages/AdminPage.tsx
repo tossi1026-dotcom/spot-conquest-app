@@ -4,6 +4,7 @@ import {
   DatabaseBackup,
   FileSpreadsheet,
   History,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   Trophy,
@@ -168,10 +169,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </button>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
-          <div className="font-bold text-slate-700">アプリ情報</div>
-          <div className="mt-1">スポット制覇アプリ Ver.1.0.0（スキーマ v1）</div>
-          <div className="mt-0.5">地図データ：OpenStreetMap / Leaflet</div>
+        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
+          <div>
+            <div className="font-bold text-slate-700">アプリ情報</div>
+            <div className="mt-1">スポット制覇アプリ Ver.1.0.0（スキーマ v1）</div>
+            <div className="mt-0.5">
+              ビルド：
+              <span className="font-mono font-semibold text-slate-700">
+                {typeof __APP_BUILD_ID__ !== 'undefined' ? __APP_BUILD_ID__ : 'dev'}
+              </span>
+            </div>
+            <div className="mt-0.5">地図データ：OpenStreetMap / Leaflet</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const base = `${window.location.origin}${window.location.pathname}`;
+              window.location.replace(`${base}?v=${Date.now()}`);
+            }}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-100"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            アプリを最新版に更新（キャッシュ再読込）
+          </button>
         </section>
       </main>
     </div>

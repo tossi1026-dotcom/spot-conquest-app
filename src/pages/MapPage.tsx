@@ -346,28 +346,33 @@ export const MapPage: React.FC<MapPageProps> = ({
 
   return (
     <div className="relative flex h-[calc(100dvh-60px)] flex-col bg-slate-100">
-      {/* 上部コントロールバー */}
-      <div className="safe-top-bar z-20 border-b border-slate-200 bg-white/95 px-3 pb-3 shadow-xs backdrop-blur">
+      {/* 他タブと統一したヘッダー帯 */}
+      <header className="z-20 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900">地図</h1>
+          <span className="rounded-xl bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+            表示 {visibleSpots.length}件
+          </span>
+        </div>
+      </header>
+
+      {/* コントロールバー */}
+      <div className="z-20 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur">
         <div className="mx-auto max-w-lg space-y-2">
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="表示対象の制覇リスト"
-              value={selectedCategoryId}
-              onChange={(e) => setSelectedCategoryId(e.target.value)}
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-teal-600 focus:outline-none"
-            >
-              <option value="all">全スポット（{activeSpots.length}件）</option>
-              {activeCategories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.type === 'composite' ? '【複合】' : ''}
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-            <span className="shrink-0 rounded-xl bg-slate-100 px-2.5 py-2 text-[11px] font-bold text-slate-700">
-              表示 {visibleSpots.length}件
-            </span>
-          </div>
+          <select
+            aria-label="表示対象の制覇リスト"
+            value={selectedCategoryId}
+            onChange={(e) => setSelectedCategoryId(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-teal-600 focus:outline-none"
+          >
+            <option value="all">全スポット（{activeSpots.length}件）</option>
+            {activeCategories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.type === 'composite' ? '【複合】' : ''}
+                {cat.name}
+              </option>
+            ))}
+          </select>
 
           <div className="flex items-center justify-between gap-2">
             <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
