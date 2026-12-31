@@ -11,8 +11,9 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react';
+import { Modal } from '../components/Modal';
 import { ProgressBar } from '../components/ProgressBar';
-import type { TitleRank } from '../domain/titles';
+import type { MilestoneTitleItem, TitleRank } from '../domain/titles';
 import { useApp } from '../store/AppContext';
 
 interface TitlesPageProps {
@@ -138,7 +139,7 @@ const TitleStampBadge: React.FC<{ item: UnifiedEarnedTitle; index: number }> = (
             {item.categoryLabel}
           </span>
           <span className={`h-px w-14 ${ink.divider}`} />
-          <span className="line-clamp-3 break-words font-serif text-[13px] font-black leading-tight tracking-tight">
+          <span className="line-clamp-3 break-words font-serif text-[12px] font-black leading-snug tracking-tight">
             {item.mainText}
           </span>
           <span className={`h-px w-14 ${ink.divider}`} />
@@ -161,6 +162,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
   const { titles } = useApp();
   const [tab, setTab] = useState<'all' | 'milestones' | 'lists' | 'spots'>('all');
   const [viewMode, setViewMode] = useState<'stamp' | 'list'>('stamp');
+  const [selectedMilestone, setSelectedMilestone] = useState<MilestoneTitleItem | null>(null);
 
   const allEarnedItems = useMemo<UnifiedEarnedTitle[]>(() => {
     const items: UnifiedEarnedTitle[] = [];
@@ -201,6 +203,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
         subText: `${m.target}${m.unit}達成`,
         detailText: m.description,
         rank: m.rank,
+        onClick: () => setSelectedMilestone(m),
       });
     }
 
@@ -472,6 +475,60 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           </section>
         )}
       </main>
+
+      {/* やり込み称号の詳細モーダル */}
+      <Modal
+        open={selectedMilestone !== null}
+        title="獲得済み称号の詳細"
+        onClose={() => setSelectedMilestone(null)}
+      >
+        {selectedMilestone && (() => {
+          const ink = getStampInkStyle(selectedMilestone.rank);
+          return (
+            <div className="flex flex-col items-center py-2 text-center">
+              <div
+                className={`relative flex h-40 w-40 -rotate-3 items-center justify-center rounded-full border-[3.5px] p-2 ${ink.outerBorder} ${ink.bg}`}
+              >
+                <div
+                  className={`flex h-full w-full flex-col items-center justify-between rounded-full border border-dashed px-2.5 py-2.5 ${ink.innerBorder} ${ink.text}`}
+                >
+                  <span className="font-serif text-[10px] font-bold tracking-wider opacity-90">
+                    やり込み実績
+                  </span>
+                  <span className={`h-px w-16 ${ink.divider}`} />
+                  <span className="font-serif text-base font-black leading-snug">
+                    {selectedMilestone.title}
+                  </span>
+                  <span className={`h-px w-16 ${ink.divider}`} />
+                  <span className="font-mono text-[11px] font-extrabold">
+                    {selectedMilestone.target}
+                    {selectedMilestone.unit}達成
+                  </span>
+                </div>
+              </div>
+
+              <h3 className="mt-4 text-base font-extrabold text-slate-900">
+                {selectedMilestone.title}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                {selectedMilestone.description}
+              </p>
+              <div className="mt-3 rounded-xl bg-slate-50 px-4 py-2 text-xs font-bold text-teal-800">
+                達成条件：{selectedMilestone.target}
+                {selectedMilestone.unit}（達成済み）
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedMilestone(null)}
+                className="mt-5 w-full rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
+              >
+                閉じる
+              </button>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 };
