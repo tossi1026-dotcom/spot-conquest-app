@@ -24,6 +24,22 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
 }
 
+/* iOS 26+ standalone PWA の上部システム自動ぼかし（Scroll-Edge Effect）を抑制 */
+@media (display-mode: standalone) {
+  .ios-standalone-top-fix {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    z-index: 2147483647;
+    pointer-events: none;
+    background-color: #ffffff;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
 /* Custom Leaflet marker styling (visited: solid list color + count badge, unvisited: white fill + colored border) */
 .spot-pin-wrap {
   position: relative;

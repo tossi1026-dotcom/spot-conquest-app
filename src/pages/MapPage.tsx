@@ -346,8 +346,8 @@ export const MapPage: React.FC<MapPageProps> = ({
 
   return (
     <div className="relative flex h-[calc(100dvh-60px)] flex-col bg-slate-100">
-      {/* 他タブと統一したヘッダー帯（iOSの透過・ぼやけ防止のため完全不透明の白背景） */}
-      <header className="z-20 shrink-0 border-b border-slate-200 bg-white px-4 py-3">
+      {/* 他タブと統一したヘッダー帯（sticky top-0 ＋ 完全不透明白背景） */}
+      <header className="sticky top-0 z-20 shrink-0 border-b border-slate-200 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <h1 className="text-lg font-extrabold tracking-tight text-slate-900">地図</h1>
           <span className="rounded-xl bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
@@ -416,8 +416,8 @@ export const MapPage: React.FC<MapPageProps> = ({
       <div className="relative isolate flex-1 overflow-hidden">
         <div ref={mapContainerRef} className="h-full w-full" />
         {visibleSpots.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-0 top-6 z-[400] flex justify-center px-4">
-            <div className="rounded-xl bg-white/95 px-4 py-2.5 text-xs font-semibold text-slate-600 shadow-md">
+          <div className="pointer-events-none absolute inset-x-0 bottom-8 z-[400] flex justify-center px-4">
+            <div className="rounded-xl bg-white/95 px-4 py-2.5 text-center text-xs font-semibold text-slate-600 shadow-md">
               表示するスポットがありません（リストやフィルタを確認してください）
             </div>
           </div>
