@@ -347,7 +347,7 @@ export const MapPage: React.FC<MapPageProps> = ({
   return (
     <div className="relative flex h-[calc(100dvh-60px)] flex-col bg-slate-100">
       {/* 上部コントロールバー */}
-      <div className="z-20 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur">
+      <div className="safe-top-bar z-20 border-b border-slate-200 bg-white/95 px-3 pb-3 shadow-xs backdrop-blur">
         <div className="mx-auto max-w-lg space-y-2">
           <div className="flex items-center gap-2">
             <select

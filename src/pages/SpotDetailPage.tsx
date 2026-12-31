@@ -233,14 +233,14 @@ export const SpotDetailPage: React.FC<SpotDetailPageProps> = ({
 
       <main className="space-y-4 p-4">
         {/* 基本情報 */}
-        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="relative rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           {summary.hasGpsAchieved && (
-            <div className="pointer-events-none absolute -right-2 -top-2 rotate-[-12deg] opacity-95">
+            <div className="pointer-events-none absolute right-3 top-3 rotate-[-12deg] opacity-95">
               <AchievementStamp date={summary.latestGpsDate} size="md" />
             </div>
           )}
           <div className="flex items-start justify-between gap-3">
-            <div className={summary.hasGpsAchieved ? 'pr-20' : ''}>
+            <div className={summary.hasGpsAchieved ? 'pr-24' : ''}>
               {spotTitle && (
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-900 shadow-2xs">
                   <Crown className="h-3.5 w-3.5 text-amber-600" />
@@ -360,8 +360,8 @@ export const SpotDetailPage: React.FC<SpotDetailPageProps> = ({
                 </>
               ) : (
                 <>
-                  <Navigation className="h-5 w-5" />
-                  現地でチェックイン（{GPS_CHECKIN_RADIUS_METERS}m以内で達成スタンプ）
+                  <Navigation className="h-5 w-5 shrink-0" />
+                  現地でチェックイン（{GPS_CHECKIN_RADIUS_METERS}m以内）
                 </>
               )}
             </button>
@@ -390,8 +390,8 @@ export const SpotDetailPage: React.FC<SpotDetailPageProps> = ({
                   </>
                 ) : (
                   <>
-                    <Check className="h-4 w-4" />
-                    今日訪問した（手動）
+                    <Check className="h-4 w-4 shrink-0" />
+                    今日訪問（手動）
                   </>
                 )}
               </button>

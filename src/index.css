@@ -20,6 +20,10 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.safe-top-bar {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+
 /* Custom Leaflet marker styling (visited: solid list color + count badge, unvisited: white fill + colored border) */
 .spot-pin-wrap {
   position: relative;
