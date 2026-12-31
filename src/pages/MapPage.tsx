@@ -346,8 +346,8 @@ export const MapPage: React.FC<MapPageProps> = ({
 
   return (
     <div className="relative flex h-[calc(100dvh-60px)] flex-col bg-slate-100">
-      {/* 他タブと統一したヘッダー帯 */}
-      <header className="z-20 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur">
+      {/* 他タブと統一したヘッダー帯（iOSの透過・ぼやけ防止のため完全不透明の白背景） */}
+      <header className="z-20 shrink-0 border-b border-slate-200 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <h1 className="text-lg font-extrabold tracking-tight text-slate-900">地図</h1>
           <span className="rounded-xl bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
@@ -357,7 +357,7 @@ export const MapPage: React.FC<MapPageProps> = ({
       </header>
 
       {/* コントロールバー */}
-      <div className="z-20 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur">
+      <div className="z-20 shrink-0 border-b border-slate-200 bg-white px-3 py-2.5 shadow-xs">
         <div className="mx-auto max-w-lg space-y-2">
           <select
             aria-label="表示対象の制覇リスト"
@@ -413,7 +413,7 @@ export const MapPage: React.FC<MapPageProps> = ({
       </div>
 
       {/* 地図エリア */}
-      <div className="relative flex-1">
+      <div className="relative isolate flex-1 overflow-hidden">
         <div ref={mapContainerRef} className="h-full w-full" />
         {visibleSpots.length === 0 && (
           <div className="pointer-events-none absolute inset-x-0 top-6 z-[400] flex justify-center px-4">
