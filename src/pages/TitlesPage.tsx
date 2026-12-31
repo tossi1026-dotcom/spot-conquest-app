@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Award, ChevronRight, Crown, Flame, Medal, Sparkles, Trophy } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Award,
+  ChevronRight,
+  Crown,
+  Flame,
+  LayoutGrid,
+  List,
+  Medal,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import { ProgressBar } from '../components/ProgressBar';
 import type { TitleRank } from '../domain/titles';
 import { useApp } from '../store/AppContext';
@@ -8,6 +19,16 @@ interface TitlesPageProps {
   onBack: () => void;
   onOpenSpot: (spotId: string) => void;
   onOpenList: (categoryId: string) => void;
+}
+
+interface UnifiedEarnedTitle {
+  id: string;
+  categoryLabel: string;
+  mainText: string;
+  subText: string;
+  detailText: string;
+  rank: TitleRank;
+  onClick?: () => void;
 }
 
 function getRankBadgeClass(rank: TitleRank): string {
@@ -22,6 +43,57 @@ function getRankBadgeClass(rank: TitleRank): string {
       return 'border-teal-200 bg-teal-50 text-teal-800';
     case 'bronze':
       return 'border-slate-200 bg-slate-100 text-slate-700';
+  }
+}
+
+function getStampInkStyle(rank: TitleRank): {
+  outerBorder: string;
+  innerBorder: string;
+  text: string;
+  divider: string;
+  bg: string;
+} {
+  switch (rank) {
+    case 'legend':
+      return {
+        outerBorder: 'border-red-600',
+        innerBorder: 'border-red-500/75',
+        text: 'text-red-700',
+        divider: 'bg-red-500/60',
+        bg: 'bg-red-50/70',
+      };
+    case 'platinum':
+      return {
+        outerBorder: 'border-amber-600',
+        innerBorder: 'border-amber-500/75',
+        text: 'text-amber-800',
+        divider: 'bg-amber-500/60',
+        bg: 'bg-amber-50/70',
+      };
+    case 'gold':
+      return {
+        outerBorder: 'border-indigo-600',
+        innerBorder: 'border-indigo-500/70',
+        text: 'text-indigo-800',
+        divider: 'bg-indigo-500/55',
+        bg: 'bg-indigo-50/60',
+      };
+    case 'silver':
+      return {
+        outerBorder: 'border-teal-700',
+        innerBorder: 'border-teal-600/70',
+        text: 'text-teal-800',
+        divider: 'bg-teal-600/55',
+        bg: 'bg-teal-50/60',
+      };
+    case 'bronze':
+      return {
+        outerBorder: 'border-stone-500',
+        innerBorder: 'border-stone-400/75',
+        text: 'text-stone-700',
+        divider: 'bg-stone-400/60',
+        bg: 'bg-stone-50/70',
+      };
   }
 }
 
@@ -40,13 +112,169 @@ function getRankIcon(rank: TitleRank) {
   }
 }
 
+const TitleStampBadge: React.FC<{ item: UnifiedEarnedTitle; index: number }> = ({
+  item,
+  index,
+}) => {
+  const ink = getStampInkStyle(item.rank);
+  const tilt = index % 3 === 0 ? '-rotate-3' : index % 3 === 1 ? 'rotate-2' : '-rotate-1';
+  const Wrapper = item.onClick ? 'button' : 'div';
+
+  return (
+    <Wrapper
+      {...(item.onClick ? { type: 'button' as const, onClick: item.onClick } : {})}
+      className={`group flex flex-col items-center rounded-2xl border border-stone-200/80 bg-[#fdfbf7] px-2.5 py-4 text-center shadow-2xs transition ${
+        item.onClick ? 'active:scale-[0.98] hover:border-stone-300' : ''
+      }`}
+    >
+      {/* 丸いスタンプ本体 */}
+      <div
+        className={`relative flex h-32 w-32 items-center justify-center rounded-full border-[3px] p-1.5 ${ink.outerBorder} ${ink.bg} ${tilt} transition-transform group-hover:scale-[1.02]`}
+      >
+        <div
+          className={`flex h-full w-full flex-col items-center justify-between rounded-full border border-dashed px-2 py-2 ${ink.innerBorder} ${ink.text}`}
+        >
+          <span className="font-serif text-[9px] font-bold tracking-wider opacity-90">
+            {item.categoryLabel}
+          </span>
+          <span className={`h-px w-14 ${ink.divider}`} />
+          <span className="line-clamp-3 break-words font-serif text-[13px] font-black leading-tight tracking-tight">
+            {item.mainText}
+          </span>
+          <span className={`h-px w-14 ${ink.divider}`} />
+          <span className="font-mono text-[10px] font-extrabold tracking-wide">
+            {item.subText}
+          </span>
+        </div>
+      </div>
+
+      {/* 下部キャプション */}
+      <div className="mt-2.5 w-full truncate text-[11px] font-bold text-slate-700">
+        {item.mainText}
+      </div>
+      <div className="mt-0.5 line-clamp-1 text-[10px] text-slate-500">{item.detailText}</div>
+    </Wrapper>
+  );
+};
+
 export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOpenList }) => {
   const { titles } = useApp();
-  const [tab, setTab] = useState<'milestones' | 'lists' | 'spots'>('milestones');
+  const [tab, setTab] = useState<'all' | 'milestones' | 'lists' | 'spots'>('all');
+  const [viewMode, setViewMode] = useState<'stamp' | 'list'>('stamp');
+
+  const allEarnedItems = useMemo<UnifiedEarnedTitle[]>(() => {
+    const items: UnifiedEarnedTitle[] = [];
+
+    for (const l of titles.listTitles) {
+      items.push({
+        id: l.id,
+        categoryLabel: l.level === 'kiwami' ? '極・リスト制覇' : 'リスト制覇',
+        mainText: l.title,
+        subText: l.rateText,
+        detailText:
+          l.level === 'kiwami' ? '全スポット現地達成' : `制覇率 ${l.rateText}`,
+        rank: l.rank,
+        onClick: () => onOpenList(l.categoryId),
+      });
+    }
+
+    for (const s of titles.spotTitles) {
+      items.push({
+        id: s.id,
+        categoryLabel: 'スポット常連',
+        mainText: s.title,
+        subText: `${s.visitCount}回訪問`,
+        detailText:
+          s.nextThreshold && s.nextSuffix
+            ? `あと${s.nextThreshold - s.visitCount}回で「${s.nextSuffix}」`
+            : '最高位到達！',
+        rank: s.rank,
+        onClick: () => onOpenSpot(s.spotId),
+      });
+    }
+
+    for (const m of titles.unlockedMilestones) {
+      items.push({
+        id: m.id,
+        categoryLabel: 'やり込み実績',
+        mainText: m.title,
+        subText: `${m.target}${m.unit}達成`,
+        detailText: m.description,
+        rank: m.rank,
+      });
+    }
+
+    return items;
+  }, [titles, onOpenList, onOpenSpot]);
+
+  const milestoneStampItems = useMemo(
+    () => allEarnedItems.filter((x) => x.categoryLabel === 'やり込み実績'),
+    [allEarnedItems],
+  );
+  const listStampItems = useMemo(
+    () => allEarnedItems.filter((x) => x.categoryLabel.includes('リスト制覇')),
+    [allEarnedItems],
+  );
+  const spotStampItems = useMemo(
+    () => allEarnedItems.filter((x) => x.categoryLabel === 'スポット常連'),
+    [allEarnedItems],
+  );
+
+  const renderEarnedCollection = (items: UnifiedEarnedTitle[], emptyText: string) => {
+    if (items.length === 0) {
+      return (
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-7 text-center text-xs leading-relaxed text-slate-500">
+          {emptyText}
+        </div>
+      );
+    }
+
+    if (viewMode === 'stamp') {
+      return (
+        <div className="grid grid-cols-2 gap-3">
+          {items.map((item, idx) => (
+            <TitleStampBadge key={item.id} item={item} index={idx} />
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-2">
+        {items.map((item) => {
+          const Tag = item.onClick ? 'button' : 'div';
+          return (
+            <Tag
+              key={item.id}
+              {...(item.onClick ? { type: 'button' as const, onClick: item.onClick } : {})}
+              className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left shadow-2xs transition ${
+                item.onClick ? 'active:scale-[0.99]' : ''
+              } ${getRankBadgeClass(item.rank)}`}
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-2xs">
+                {getRankIcon(item.rank)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-extrabold">{item.mainText}</div>
+                <div className="mt-0.5 text-[11px] opacity-80">{item.detailText}</div>
+              </div>
+              {item.onClick ? (
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              ) : (
+                <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold">
+                  達成
+                </span>
+              )}
+            </Tag>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-lg pb-24">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-3 py-3 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-3 py-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -59,6 +287,30 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           <div className="min-w-0 flex-1">
             <h1 className="text-base font-extrabold text-slate-900">称号コレクション</h1>
             <p className="text-[11px] text-slate-500">獲得済み：{titles.totalUnlockedCount}個</p>
+          </div>
+
+          {/* スタンプ表示 / リスト表示 切替 */}
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setViewMode('stamp')}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold transition ${
+                viewMode === 'stamp' ? 'bg-teal-700 text-white' : 'text-slate-600'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              スタンプ
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold transition ${
+                viewMode === 'list' ? 'bg-teal-700 text-white' : 'text-slate-600'
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              リスト
+            </button>
           </div>
         </div>
       </header>
@@ -86,13 +338,14 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           </div>
         </section>
 
-        {/* タブ切替 */}
-        <div className="grid grid-cols-3 rounded-xl bg-slate-200/70 p-1 text-xs">
+        {/* タブ切替（獲得済みすべて＋種別ごと） */}
+        <div className="grid grid-cols-4 rounded-xl bg-slate-200/70 p-1 text-[11px]">
           {(
             [
-              ['milestones', `やり込み (${titles.unlockedMilestones.length})`],
-              ['lists', `リスト (${titles.listTitles.length})`],
-              ['spots', `スポット (${titles.spotTitles.length})`],
+              ['all', `すべて(${titles.totalUnlockedCount})`],
+              ['milestones', `やり込み(${titles.unlockedMilestones.length})`],
+              ['lists', `リスト(${titles.listTitles.length})`],
+              ['spots', `スポット(${titles.spotTitles.length})`],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -108,6 +361,49 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           ))}
         </div>
 
+        {/* 獲得済みすべて一覧 */}
+        {tab === 'all' && (
+          <div className="space-y-4">
+            <section className="space-y-2.5">
+              {renderEarnedCollection(
+                allEarnedItems,
+                'まだ獲得した称号はありません。スポット訪問や現地GPSチェックインを重ねると、ここに称号スタンプが貯まっていきます！',
+              )}
+            </section>
+
+            {/* 段階開示：次に目指せるやり込み称号も下部に控えめに表示 */}
+            {titles.nextMilestones.length > 0 && (
+              <section className="space-y-2 pt-2">
+                <div className="flex items-center gap-1.5 px-1 text-xs font-bold text-slate-600">
+                  <Flame className="h-3.5 w-3.5 text-orange-500" />
+                  <span>次に目指せるやり込み称号</span>
+                </div>
+                {titles.nextMilestones.map((item) => {
+                  const pct = item.target > 0 ? (item.current / item.target) * 100 : 0;
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-slate-800">{item.title}</span>
+                        <span className="text-xs font-bold text-teal-700">
+                          {item.current} / {item.target}
+                          {item.unit}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-500">{item.description}</p>
+                      <div className="mt-2">
+                        <ProgressBar rate={pct} size="sm" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            )}
+          </div>
+        )}
+
         {/* やり込み・現地実績 */}
         {tab === 'milestones' && (
           <div className="space-y-4">
@@ -115,32 +411,12 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
               <h2 className="px-1 text-xs font-bold text-slate-700">
                 獲得済み（{titles.unlockedMilestones.length}）
               </h2>
-              {titles.unlockedMilestones.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-xs text-slate-500">
-                  まだ獲得したやり込み称号はありません。現地チェックインや訪問記録を重ねてみましょう！
-                </div>
-              ) : (
-                titles.unlockedMilestones.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`flex items-center gap-3 rounded-2xl border p-3.5 shadow-2xs ${getRankBadgeClass(item.rank)}`}
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-2xs">
-                      {getRankIcon(item.rank)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-extrabold">{item.title}</div>
-                      <div className="mt-0.5 text-[11px] opacity-80">{item.description}</div>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold">
-                      達成
-                    </span>
-                  </div>
-                ))
+              {renderEarnedCollection(
+                milestoneStampItems,
+                'まだ獲得したやり込み称号はありません。現地チェックインや訪問記録を重ねてみましょう！',
               )}
             </section>
 
-            {/* 段階開示：次の1ステップだけ表示 */}
             {titles.nextMilestones.length > 0 && (
               <section className="space-y-2">
                 <div className="flex items-center gap-1.5 px-1 text-xs font-bold text-slate-600">
@@ -176,33 +452,9 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
         {/* リスト制覇称号 */}
         {tab === 'lists' && (
           <section className="space-y-2">
-            {titles.listTitles.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-7 text-center text-xs leading-relaxed text-slate-500">
-                まだリスト制覇称号はありません。
-                <br />
-                制覇リストが 50%・100% に到達すると自動で称号が授与されます（全スポット現地GPS達成で「【極】完全制覇」）。
-              </div>
-            ) : (
-              titles.listTitles.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onOpenList(item.categoryId)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left shadow-2xs transition active:scale-[0.99] ${getRankBadgeClass(item.rank)}`}
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-2xs">
-                    {getRankIcon(item.rank)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-extrabold">{item.title}</div>
-                    <div className="mt-0.5 text-[11px] opacity-80">
-                      制覇率：{item.rateText}
-                      {item.level === 'kiwami' ? '（全スポット現地達成）' : ''}
-                    </div>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
-                </button>
-              ))
+            {renderEarnedCollection(
+              listStampItems,
+              'まだリスト制覇称号はありません。制覇リストが 50%・100% に到達すると自動で称号が授与されます（全スポット現地GPS達成で「【極】完全制覇」）。',
             )}
           </section>
         )}
@@ -213,35 +465,9 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
             <p className="px-1 text-[11px] text-slate-500">
               同一スポットの訪問回数：3回「常連」／5回「マスター」／10回「グランドマスター」／20回「レジェンド」／50回「殿堂入り」
             </p>
-            {titles.spotTitles.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-7 text-center text-xs leading-relaxed text-slate-500">
-                まだスポット常連称号はありません。
-                <br />
-                同じスポットへ3回以上訪問すると称号が授与されます。
-              </div>
-            ) : (
-              titles.spotTitles.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onOpenSpot(item.spotId)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left shadow-2xs transition active:scale-[0.99] ${getRankBadgeClass(item.rank)}`}
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-2xs">
-                    {getRankIcon(item.rank)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-extrabold">{item.title}</div>
-                    <div className="mt-0.5 text-[11px] opacity-80">
-                      訪問 {item.visitCount}回
-                      {item.nextThreshold && item.nextSuffix
-                        ? ` ・ あと${item.nextThreshold - item.visitCount}回で「${item.nextSuffix}」`
-                        : ' ・ 最高位到達！'}
-                    </div>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
-                </button>
-              ))
+            {renderEarnedCollection(
+              spotStampItems,
+              'まだスポット常連称号はありません。同じスポットへ3回以上訪問すると称号が授与されます。',
             )}
           </section>
         )}
