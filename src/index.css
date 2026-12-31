@@ -21,7 +21,7 @@
 }
 
 .safe-top-bar {
-  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
 }
 
 /* Custom Leaflet marker styling (visited: solid list color + count badge, unvisited: white fill + colored border) */
