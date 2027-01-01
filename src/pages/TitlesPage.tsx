@@ -161,11 +161,50 @@ const TitleStampBadge: React.FC<{
   );
 };
 
+const TITLES_VIEW_STORAGE_KEY = 'spot-conquest:titles-view-mode';
+const TITLES_TAB_STORAGE_KEY = 'spot-conquest:titles-tab';
+
 export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOpenList }) => {
   const { titles } = useApp();
-  const [tab, setTab] = useState<'all' | 'milestones' | 'lists' | 'spots'>('all');
-  const [viewMode, setViewMode] = useState<'stamp' | 'list'>('stamp');
+  const [tab, setTab] = useState<'all' | 'milestones' | 'lists' | 'spots'>(() => {
+    try {
+      const saved = window.sessionStorage.getItem(TITLES_TAB_STORAGE_KEY);
+      if (saved === 'all' || saved === 'milestones' || saved === 'lists' || saved === 'spots') {
+        return saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'all';
+  });
+  const [viewMode, setViewMode] = useState<'stamp' | 'list'>(() => {
+    try {
+      const saved = window.localStorage.getItem(TITLES_VIEW_STORAGE_KEY);
+      if (saved === 'stamp' || saved === 'list') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'stamp';
+  });
   const [selectedStamp, setSelectedStamp] = useState<UnifiedEarnedTitle | null>(null);
+
+  const handleChangeTab = (next: 'all' | 'milestones' | 'lists' | 'spots') => {
+    setTab(next);
+    try {
+      window.sessionStorage.setItem(TITLES_TAB_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleChangeViewMode = (next: 'stamp' | 'list') => {
+    setViewMode(next);
+    try {
+      window.localStorage.setItem(TITLES_VIEW_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const allEarnedItems = useMemo<UnifiedEarnedTitle[]>(() => {
     const items: UnifiedEarnedTitle[] = [];
@@ -320,7 +359,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
             <button
               type="button"
-              onClick={() => setViewMode('stamp')}
+              onClick={() => handleChangeViewMode('stamp')}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold transition ${
                 viewMode === 'stamp' ? 'bg-teal-700 text-white' : 'text-slate-600'
               }`}
@@ -330,7 +369,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('list')}
+              onClick={() => handleChangeViewMode('list')}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold transition ${
                 viewMode === 'list' ? 'bg-teal-700 text-white' : 'text-slate-600'
               }`}
@@ -378,7 +417,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
             <button
               key={key}
               type="button"
-              onClick={() => setTab(key)}
+              onClick={() => handleChangeTab(key)}
               className={`rounded-lg py-2 font-bold transition ${
                 tab === key ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600'
               }`}
