@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { ProgressBar } from '../components/ProgressBar';
-import type { MilestoneTitleItem, TitleRank } from '../domain/titles';
+import type { TitleRank } from '../domain/titles';
 import { useApp } from '../store/AppContext';
 
 interface TitlesPageProps {
@@ -28,8 +28,12 @@ interface UnifiedEarnedTitle {
   mainText: string;
   subText: string;
   detailText: string;
+  conditionText: string;
   rank: TitleRank;
-  onClick?: () => void;
+  navigateAction?: {
+    label: string;
+    run: () => void;
+  };
 }
 
 function getRankBadgeClass(rank: TitleRank): string {
@@ -113,20 +117,19 @@ function getRankIcon(rank: TitleRank) {
   }
 }
 
-const TitleStampBadge: React.FC<{ item: UnifiedEarnedTitle; index: number }> = ({
-  item,
-  index,
-}) => {
+const TitleStampBadge: React.FC<{
+  item: UnifiedEarnedTitle;
+  index: number;
+  onInspect: (item: UnifiedEarnedTitle) => void;
+}> = ({ item, index, onInspect }) => {
   const ink = getStampInkStyle(item.rank);
   const tilt = index % 3 === 0 ? '-rotate-3' : index % 3 === 1 ? 'rotate-2' : '-rotate-1';
-  const Wrapper = item.onClick ? 'button' : 'div';
 
   return (
-    <Wrapper
-      {...(item.onClick ? { type: 'button' as const, onClick: item.onClick } : {})}
-      className={`group flex flex-col items-center rounded-2xl border border-stone-200/80 bg-[#fdfbf7] px-2.5 py-4 text-center shadow-2xs transition ${
-        item.onClick ? 'active:scale-[0.98] hover:border-stone-300' : ''
-      }`}
+    <button
+      type="button"
+      onClick={() => onInspect(item)}
+      className="group flex flex-col items-center rounded-2xl border border-stone-200/80 bg-[#fdfbf7] px-2.5 py-4 text-center shadow-2xs transition active:scale-[0.98] hover:border-stone-300"
     >
       {/* 丸いスタンプ本体 */}
       <div
@@ -154,7 +157,7 @@ const TitleStampBadge: React.FC<{ item: UnifiedEarnedTitle; index: number }> = (
         {item.mainText}
       </div>
       <div className="mt-0.5 line-clamp-1 text-[10px] text-slate-500">{item.detailText}</div>
-    </Wrapper>
+    </button>
   );
 };
 
@@ -162,7 +165,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
   const { titles } = useApp();
   const [tab, setTab] = useState<'all' | 'milestones' | 'lists' | 'spots'>('all');
   const [viewMode, setViewMode] = useState<'stamp' | 'list'>('stamp');
-  const [selectedMilestone, setSelectedMilestone] = useState<MilestoneTitleItem | null>(null);
+  const [selectedStamp, setSelectedStamp] = useState<UnifiedEarnedTitle | null>(null);
 
   const allEarnedItems = useMemo<UnifiedEarnedTitle[]>(() => {
     const items: UnifiedEarnedTitle[] = [];
@@ -175,8 +178,17 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
         subText: l.rateText,
         detailText:
           l.level === 'kiwami' ? '全スポット現地達成' : `制覇率 ${l.rateText}`,
+        conditionText:
+          l.level === 'kiwami'
+            ? 'リスト内全スポットを現地GPS達成（100.0%）'
+            : l.level === 'complete'
+              ? 'リスト内全スポットを訪問達成（100.0%）'
+              : `制覇率 50%以上到達（現在 ${l.rateText}）`,
         rank: l.rank,
-        onClick: () => onOpenList(l.categoryId),
+        navigateAction: {
+          label: 'このリストを見る',
+          run: () => onOpenList(l.categoryId),
+        },
       });
     }
 
@@ -190,8 +202,12 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
           s.nextThreshold && s.nextSuffix
             ? `あと${s.nextThreshold - s.visitCount}回で「${s.nextSuffix}」`
             : '最高位到達！',
+        conditionText: `${s.spotName} へ ${s.threshold}回以上訪問（累計 ${s.visitCount}回）`,
         rank: s.rank,
-        onClick: () => onOpenSpot(s.spotId),
+        navigateAction: {
+          label: 'このスポットを見る',
+          run: () => onOpenSpot(s.spotId),
+        },
       });
     }
 
@@ -202,8 +218,8 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
         mainText: m.title,
         subText: `${m.target}${m.unit}達成`,
         detailText: m.description,
+        conditionText: `達成条件：${m.target}${m.unit}（達成済み）`,
         rank: m.rank,
-        onClick: () => setSelectedMilestone(m),
       });
     }
 
@@ -236,7 +252,12 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
       return (
         <div className="grid grid-cols-2 gap-3">
           {items.map((item, idx) => (
-            <TitleStampBadge key={item.id} item={item} index={idx} />
+            <TitleStampBadge
+              key={item.id}
+              item={item}
+              index={idx}
+              onInspect={setSelectedStamp}
+            />
           ))}
         </div>
       );
@@ -245,13 +266,16 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
     return (
       <div className="space-y-2">
         {items.map((item) => {
-          const Tag = item.onClick ? 'button' : 'div';
+          const canNavigate = Boolean(item.navigateAction);
+          const Tag = canNavigate ? 'button' : 'div';
           return (
             <Tag
               key={item.id}
-              {...(item.onClick ? { type: 'button' as const, onClick: item.onClick } : {})}
+              {...(item.navigateAction
+                ? { type: 'button' as const, onClick: item.navigateAction.run }
+                : {})}
               className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left shadow-2xs transition ${
-                item.onClick ? 'active:scale-[0.99]' : ''
+                canNavigate ? 'active:scale-[0.99]' : ''
               } ${getRankBadgeClass(item.rank)}`}
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-2xs">
@@ -261,7 +285,7 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
                 <div className="truncate text-sm font-extrabold">{item.mainText}</div>
                 <div className="mt-0.5 text-[11px] opacity-80">{item.detailText}</div>
               </div>
-              {item.onClick ? (
+              {canNavigate ? (
                 <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
               ) : (
                 <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold">
@@ -476,51 +500,49 @@ export const TitlesPage: React.FC<TitlesPageProps> = ({ onBack, onOpenSpot, onOp
         )}
       </main>
 
-      {/* やり込み称号の詳細モーダル */}
+      {/* 拡大スタンプ詳細モーダル（スタンプ表示時は全称号共通） */}
       <Modal
-        open={selectedMilestone !== null}
+        open={selectedStamp !== null}
         title="獲得済み称号の詳細"
-        onClose={() => setSelectedMilestone(null)}
+        onClose={() => setSelectedStamp(null)}
       >
-        {selectedMilestone && (() => {
-          const ink = getStampInkStyle(selectedMilestone.rank);
+        {selectedStamp && (() => {
+          const ink = getStampInkStyle(selectedStamp.rank);
           return (
             <div className="flex flex-col items-center py-2 text-center">
               <div
-                className={`relative flex h-40 w-40 -rotate-3 items-center justify-center rounded-full border-[3.5px] p-2 ${ink.outerBorder} ${ink.bg}`}
+                className={`relative flex h-44 w-44 -rotate-3 items-center justify-center rounded-full border-[3.5px] p-2 ${ink.outerBorder} ${ink.bg}`}
               >
                 <div
-                  className={`flex h-full w-full flex-col items-center justify-between rounded-full border border-dashed px-2.5 py-2.5 ${ink.innerBorder} ${ink.text}`}
+                  className={`flex h-full w-full flex-col items-center justify-between rounded-full border border-dashed px-3 py-3 ${ink.innerBorder} ${ink.text}`}
                 >
                   <span className="font-serif text-[10px] font-bold tracking-wider opacity-90">
-                    やり込み実績
+                    {selectedStamp.categoryLabel}
                   </span>
                   <span className={`h-px w-16 ${ink.divider}`} />
-                  <span className="font-serif text-base font-black leading-snug">
-                    {selectedMilestone.title}
+                  <span className="break-words font-serif text-[15px] font-black leading-snug">
+                    {selectedStamp.mainText}
                   </span>
                   <span className={`h-px w-16 ${ink.divider}`} />
                   <span className="font-mono text-[11px] font-extrabold">
-                    {selectedMilestone.target}
-                    {selectedMilestone.unit}達成
+                    {selectedStamp.subText}
                   </span>
                 </div>
               </div>
 
               <h3 className="mt-4 text-base font-extrabold text-slate-900">
-                {selectedMilestone.title}
+                {selectedStamp.mainText}
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                {selectedMilestone.description}
+                {selectedStamp.detailText}
               </p>
               <div className="mt-3 rounded-xl bg-slate-50 px-4 py-2 text-xs font-bold text-teal-800">
-                達成条件：{selectedMilestone.target}
-                {selectedMilestone.unit}（達成済み）
+                {selectedStamp.conditionText}
               </div>
 
               <button
                 type="button"
-                onClick={() => setSelectedMilestone(null)}
+                onClick={() => setSelectedStamp(null)}
                 className="mt-5 w-full rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
               >
                 閉じる
